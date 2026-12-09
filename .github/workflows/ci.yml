@@ -22,29 +22,33 @@ jobs:
         with:
           java-version: '21'
           distribution: 'temurin'
+          # THÊM CACHE ĐỂ CHỐNG LỖI 429 VÀ TĂNG TỐC BUILD
+          cache: 'maven'
+          cache-dependency-path: payment-service/pom.xml
 
       - name: Run Unit Tests
         run: mvn test
 
   # GIAI ĐOẠN 2: BUILD (Chỉ chạy khi test_job thành công)
   build_job:
-    needs: test_job # Từ khóa thiết lập sự phụ thuộc tuần tự
+    needs: test_job
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: ./payment-service
 
     steps:
-      # BẮT BUỘC: Phải checkout lại vì tính cô lập (Job Isolation)
       - name: Checkout code
         uses: actions/checkout@v4
 
-      # BẮT BUỘC: Phải setup lại Java vì máy ảo mới chưa có Java
       - name: Setup Java 21
         uses: actions/setup-java@v4
         with:
           java-version: '21'
           distribution: 'temurin'
+          # THÊM CACHE ĐỂ CHỐNG LỖI 429 VÀ TĂNG TỐC BUILD
+          cache: 'maven'
+          cache-dependency-path: payment-service/pom.xml
 
       - name: Build Jar with Maven
         run: mvn clean package -DskipTests
